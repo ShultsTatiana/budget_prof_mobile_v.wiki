@@ -11,7 +11,9 @@ _(виртуальное будет индивидуально для детей
 - Виртуальный деструктор настроенный по умолчанию <br/>
     `virtual ~Request() = default;`
 - И виртуальный метод парсящий строчку запроса из данных строки <br/>
-    `virtual void ParseFrom(string_view input) = 0;`
+    `virtual void ParseFrom(string_view input) = 0;` <br/>
+<br/>
+RequestHolder Request::Create(Request::Type type) через переданный Type запроса создает по средствам switch make_unique на дочерние структуры Запроса
 
 ### У Request наследуют 2-е детей: ReadRequest (читающий Бюджет) и ModifyRequest (изменяющий Бюджет)<br/>
 - **ReadRequest - шаблонный тип структуры template <typename ResultType>** <br/>
