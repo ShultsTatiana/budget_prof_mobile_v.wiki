@@ -81,3 +81,28 @@ BudgetManager наследует от SummingSegmentTree как экземпля
 `Data ProcessPartial(const NodeHolder&, IndexSegment, const Data& left_result, const Data& right_result) const` <br/>
 -- принимает указатель на узел дерева, отрезок, левый и правый результаты <br/>
 -- возвращает сумму левого и правого результатов <br/>
+
+#### Класс AddBulkOperationVisitor - объединяет операции узлов <br/>
+- Содержит поле-ссылку на **BulkOperation=BulkLinearUpdater** <br/>
+`const BulkOperation& operation_` <br/>
+- `using ResultType = void` <br/>
+- Конструктор класса принимает константную ссылку на BulkOperation, инициализирует ею operation_ <br/>
+`explicit AddBulkOperationVisitor(const BulkOperation& operation) : operation_(operation) {}` <br/>
+- Метод ProcessEmpty - процесс пуст <br/>
+`void ProcessEmpty(const NodeHolder&) const {}` <br/>
+-- принимает указатель на узел, тк в расчете он не участвует - остается без названия
+-- ничего не возвращает <br/>
+- Метод ProcessFull - процесс полон <br/>
+`void ProcessFull(const NodeHolder& node) const` <br/>
+-- Принимает указатель на узел node <br/>
+-- Ничего не возвращает <br/>
+-- Объединяет операцию узла node с операцией operation_ <br/>
+`node->postponed_bulk_operation.CombineWith(operation_);` <br/>
+-- Записывает в узел node результат схлопывания данных текущего узла и длинны его отрезка <br/>
+`node->data = operation_.Collapse(node->data, node->segment);` <br/>
+- Метод ProcessPartial - частичный процесс <br/>
+`void ProcessPartial(const NodeHolder& node, IndexSegment) const` <br/>
+-- принимает указатель на узел node и отрезок <br/>
+-- ничего не возвращает <br/>
+-- пересчитывает данные узла суммируя данные левого и правого узла-соседа если узлы есть <br/>
+`node->data = (node->left ? node->left->data : Data()) + (node->right ? node->right->data : Data())` <br/>
