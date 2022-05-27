@@ -1,0 +1,83 @@
+# BudgetManager и SummingSegmentTree
+## BudgetManager 
+BudgetManager наследует от SummingSegmentTree как экземпляр класса SummingSegmentTree с параметрами `<double, BulkLinearUpdater>` <br/>
+Конструктор BudgetManager ничего не принимает, но вызывает конструктор SummingSegmentTree с параметром DAY_COUNT (разница между START_DATE и END_DATE) <br/>
+`static const Date START_DATE = Date::FromString("2000-01-01");` <br/>
+`static const Date END_DATE = Date::FromString("2100-01-01");` <br/>
+`static const size_t DAY_COUNT = ComputeDaysDiff(END_DATE, START_DATE);` <br/>
+
+## SummingSegmentTree
+шаблонный класс `template <typename Data, typename BulkOperation>` <br/>
+- Data - будет использовано как **double **<br/>
+- BulkOperation - будет использовано как **BulkLinearUpdater **<br/>
+### Поля класса
+- Указатель на корневой узел `NodeHolder root_` <br/>
+- Указатели на узлы дерева `NodeHolder = unique_ptr<Node>` <br/>
+
+### Публичные методы класса <br/>
+#### Конструктор <br/>
+`SummingSegmentTree(size_t size) : root_(Build({ 0, size })) {}`<br/>
+- Принимает размер дерева сегментов <br/>
+- Вызывает метод Build `static NodeHolder Build(IndexSegment segment)` <br/>
+
+#### ComputeSum - расчет суммы <br/>
+`Data ComputeSum(IndexSegment segment) const`<br/>
+- Принимает отрезок дат <br/>
+- Ничего не меняет в текущем дереве <br/>
+- Возвращает результат Data работы метода TraverseWithQuery `this->TraverseWithQuery(root_, segment, ComputeSumVisitor{})` <br/>
+-- передает в него корневой узел `root_` <br/>
+-- текущий отрезок дат `segment` <br/>
+-- и экземпляр класса `ComputeSumVisitor `<br/>
+
+#### AddBulkOperation - добавить массовую операцию <br/>
+`void AddBulkOperation(IndexSegment segment, const BulkOperation& operation)` <br/>
+- Принимает отрезок дат и оператор **BulkLinearUpdater** <br/>
+- Ничего не возвращает <br/>
+- Вызывает метод TraverseWithQuery `(root_, segment, AddBulkOperationVisitor{ operation })` <br/>
+-- передает в него корневой узел `root_` <br/>
+-- текущий отрезок дат `segment` <br/>
+-- и экземпляр класса `AddBulkOperationVisitor`, в конструктор которого передается `operation `<br/>
+
+### Приватные методы класса <br/>
+#### Build - метод-конструктор дерева <br/>
+`static NodeHolder Build(IndexSegment segment)` <br/>
+Создает бинарное дерево, в первом (корневом слое) которого лежит узел длинны всех дней, во втором - два узла половинной длинны, ... в последнем - узлы единичной длинной в один день по количеству дней в  <br/>
+- рекурсивная функция <br/>
+- два базовых случая: <br/>
+-- отрезок пуст `segment.empty()` -> вернет nullptr <br/>
+-- отрезок длинной в один день `segment.length() == 1` -> создаст и вернет указатель на новый узел дерева с нулевыми левым и правым соседом, и текущим сегментом (.segment = segment) <br/>
+- рекурсивный случай делит текущий отрезок пополам (middle), возвращает указатель на новый узел дерева, <br/>
+-- левым соседом которого будет рекурсивный вызов Build от левой части текущего отрезка `segment.left, middle`, <br/>
+-- правым - вызов Build от правой части текущего отрезка `middle, segment.right`, <br/> 
+-- и текущим сегментом (.segment = segment) <br/> 
+
+#### TraverseWithQuery - <br/>
+`template <typename Visitor>` <br/>
+`static typename Visitor::ResultType TraverseWithQuery(const NodeHolder& node, IndexSegment query_segment, Visitor visitor)` <br/>
+
+#### PropagateBulkOperation - <br/>
+`static void PropagateBulkOperation(const NodeHolder& node)` <br/>
+
+### Структуры/Классы класса
+#### Структура узла дерева Node <br/>
+- `NodeHolder left;`      // указатель на узел слева <br/>
+- `NodeHolder right;`     // указатель на узел справа <br/>
+- `IndexSegment segment;` // включает правую и левую границу отрезка <br/>
+- `Data data;`            // double - ??? <br/>
+- `BulkOperation postponed_bulk_operation;`  // отложенная массовая операция <br/>
+
+#### Класс ComputeSumVisitor <br/>
+- Класс не содержит полей, только методы <br/>
+- `using ResultType = Data` <br/>
+- Метод ProcessEmpty - процесс пуст <br/>
+`Data ProcessEmpty(const NodeHolder&) const` <br/>
+-- принимает указатель на узел, тк в расчете он не участвует - остается без названия
+-- вернет значение конструктора по-умолчанию от Data (double) <br/>
+- Метод ProcessFull - процесс полон <br/>
+`Data ProcessFull(const NodeHolder& node) const` <br/>
+-- принимает указатель на узел дерева node <br/>
+-- возвращает Data data переданного в метод узла <br/>
+- Метод ProcessPartial - частичный процесс <br/>
+`Data ProcessPartial(const NodeHolder&, IndexSegment, const Data& left_result, const Data& right_result) const` <br/>
+-- принимает указатель на узел дерева, отрезок, левый и правый результаты <br/>
+-- возвращает сумму левого и правого результатов <br/>
