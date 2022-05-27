@@ -65,14 +65,24 @@ BudgetManager наследует от SummingSegmentTree как экземпля
 - Рекурсивный метод, с двумя базовыми случаями: <br/>
 1. когда узла нет или отрезок узла не пересекается с отрезком запроса, для любого Visitor вызывает ProcessEmpty(node), возвращая 0.0 или ничего <br/>
 2. вызывает метод `PropagateBulkOperation(node)` <br/>
-2.1. куу <br/>
-2.2. апв <br/>
+3. Проверяется:  <br/>
+3.1. Если интервал узел входит в интервал запроса производится 2-й базовый случай <br/>
+-- возвращается результат ProcessFull от `ComputeSumVisitor`или `AddBulkOperationVisitor` <br/>
+3.2. Иначе рекурсивный случай: TraverseWithQuery вызывается для левого и правого соседа-потомка <br/>
+-- Для `AddBulkOperationVisitor` типа `void`  <br/>
+*** сначала вызывается рекурсия потомков,  <br/>
+*** затем ProcessPartial для AddBulkOperationVisitor <br/>
+-- Для `ComputeSumVisitorтипа` типа `Data`=double  <br/>
+*** ProcessPartial вызывается для ComputeSumVisitor и в нее сразу передается рекурсия для обоих потомков <br/>
 
-#### PropagateBulkOperation - <br/>
+#### PropagateBulkOperation - Распространение массовой операции <br/>
 `static void PropagateBulkOperation(const NodeHolder& node)` <br/>
 - принимает указатель на узел <br/>
 - ничего не возвращает <br/>
-- для каждого из соседей узла node 
+- для каждого из детей узла node  <br/>
+-- комбинирует операцию родителя и ребенка <br/>
+-- пересчитывает data ребенка в Collapse <br/>
+- Затем в node записывается пустой BulkLinearUpdater `node->postponed_bulk_operation = BulkOperation()`<br/>
 
 ### Структуры/Классы класса
 #### Структура узла дерева Node <br/>
