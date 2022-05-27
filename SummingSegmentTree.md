@@ -54,9 +54,25 @@ BudgetManager наследует от SummingSegmentTree как экземпля
 #### TraverseWithQuery - <br/>
 `template <typename Visitor>` <br/>
 `static typename Visitor::ResultType TraverseWithQuery(const NodeHolder& node, IndexSegment query_segment, Visitor visitor)` <br/>
+- Вызывается в публичных методах ComputeSum (const, return Data) и AddBulkOperation (return void)<br/>
+- Шаблонный метод, сам вычисляет свой тип Visitor исходя из того, откуда был вызван  <br/>
+-- `ComputeSumVisitor{}` для ComputeSum <br/>
+-- `AddBulkOperationVisitor{operation}` для AddBulkOperation <br/>
+- Принимает  <br/>
+-- указатель на узел `node`,  <br/>
+-- отрезок запроса `query_segment`,  <br/>
+-- объект `visitor` типа `ComputeSumVisitor `или `AddBulkOperationVisitor` <br/>
+- Рекурсивный метод, с двумя базовыми случаями: <br/>
+1. когда узла нет или отрезок узла не пересекается с отрезком запроса, для любого Visitor вызывает ProcessEmpty(node), возвращая 0.0 или ничего <br/>
+2. вызывает метод `PropagateBulkOperation(node)` <br/>
+2.1. куу <br/>
+2.2. апв <br/>
 
 #### PropagateBulkOperation - <br/>
 `static void PropagateBulkOperation(const NodeHolder& node)` <br/>
+- принимает указатель на узел <br/>
+- ничего не возвращает <br/>
+- для каждого из соседей узла node 
 
 ### Структуры/Классы класса
 #### Структура узла дерева Node <br/>
