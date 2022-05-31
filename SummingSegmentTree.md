@@ -1,6 +1,6 @@
 # BudgetManager и SummingSegmentTree
 ## BudgetManager 
-BudgetManager наследует от SummingSegmentTree как экземпляр класса SummingSegmentTree с параметрами `<double, BulkLinearUpdater>` <br/>
+BudgetManager наследует от SummingSegmentTree как экземпляр класса SummingSegmentTree с параметрами `<Money, BulkLinearUpdater>` <br/>
 Конструктор BudgetManager ничего не принимает, но вызывает конструктор SummingSegmentTree с параметром DAY_COUNT (разница между START_DATE и END_DATE) <br/>
 `static const Date START_DATE = Date::FromString("2000-01-01");` <br/>
 `static const Date END_DATE = Date::FromString("2100-01-01");` <br/>
